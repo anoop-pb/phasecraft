@@ -34,7 +34,7 @@ Terms:
 
 ## Lifecycle
 
-specs → UI design → architecture → plan → per phase: build (code with tests) → architecture review → security review → QA review → UAT
+specs → UI design → architecture → plan → per phase: build (code with tests) → architecture review, security review, and QA review, in parallel → UAT
 
 This is dependency order, not a lock. The UI design stage is skipped for a headless project. On brownfield, an area is specced only when work first touches it.
 
@@ -44,7 +44,7 @@ Discovery and debate of specs, UI design, and architecture happen between the op
 
 ## Phases and gates
 
-A phase passes five gates in order: build, architecture review, security review, QA review, UAT. A phase is complete when the build is complete and every applicable gate is CLEAR. Security review and UAT are skipped only where the plan marks the phase N/A for them, and no carry-forward fix needs them to confirm it closed.
+A phase passes five gates: build; then architecture review, security review, and QA review, in parallel; then UAT. A phase is complete when the build is complete and every applicable gate is CLEAR. Security review and UAT are skipped only where the plan marks the phase N/A for them, and no carry-forward fix needs them to confirm it closed.
 
 - The build gate is passed on evidence the operator produces, not on the developer's word: the operator runs the verification commands `CODING-STANDARDS.md` names and saves the output.
 - While a phase is in progress, any change to its code sends it back through gates two to five. A re-run review covers its own prior gaps, the files the fix changed, and the code and features those changes affect.

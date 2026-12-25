@@ -52,12 +52,12 @@ A task you gave at the start proceeds once onboarding is confirmed.
 ## How work flows
 
 ```
-specs → UI design → architecture → plan → per phase: build → architecture review → security review → QA review → UAT
+specs → UI design → architecture → plan → per phase: build → architecture review, security review, and QA review, in parallel → UAT
 ```
 
 - **Discussion stages.** You discuss specs, UI design, and architecture with the operator. It records the outcome in a brief. A worker writes the formal artifact from that brief. UI design is skipped for a project without a user interface.
 - **Specs are versioned.** Each spec change gets a change note and a git tag, `prd-v{version}`. The type of each change decides what runs next. New and changed features go back through design and architecture. Clarifications go straight to the planner.
-- **Phases and gates.** The planner divides features into phases. Each phase has a short random ID, such as `3fa91c`; the order of the plan sets the sequence, not the ID. The operator names a phase to you by its short name from the plan. Each phase passes up to five gates, in order: build, architecture review, security review, QA review, and UAT. Security review and UAT run where the plan says they apply. UAT drives a browser, so it covers web interfaces only. The build gate passes on verification output the operator produces itself, not on the developer's word. Any code change sends the phase back through its reviews.
+- **Phases and gates.** The planner divides features into phases. Each phase has a short random ID, such as `3fa91c`; the order of the plan sets the sequence, not the ID. The operator names a phase to you by its short name from the plan. Each phase passes up to five gates: build; then architecture review, security review, and QA review, in parallel; then UAT. Security review and UAT run where the plan says they apply. UAT drives a browser, so it covers web interfaces only. The build gate passes on verification output the operator produces itself, not on the developer's word. Any code change sends the phase back through its reviews.
 - **Findings.** Critical and Major findings are fixed in one batch, then reviewed again. Minor findings never block.
 - **Completed phases are frozen.** A defect found later is fixed as forward work in a later phase.
 - **Wider UAT.** A user flow that spans phases is tested end to end once its last phase is complete. A full UAT runs when the intent's work is complete.
@@ -222,7 +222,9 @@ Copy the new `CLAUDE.md` over the old one. From the new `claude` folder, copy ag
 
 Sessions pick up the changes on their next start. Existing artifacts and reports are unaffected.
 
-From version 2.4.1, the operator switches to your intent's branch at session start, and a session in a worktree releases its branch at session end. While drafting an intent, the operator may recommend a model for a role, and may suggest running or splitting the intent in parallel.
+From version 2.4.2-beta, a phase's architecture review, security review, and QA review run in parallel.
+
+From version 2.4.1-beta, the operator switches to your intent's branch at session start, and a session in a worktree releases its branch at session end. While drafting an intent, the operator may recommend a model for a role, and may suggest running or splitting the intent in parallel.
 
 From version 2.4.0-beta, the operator runs on the model of the session or routine that starts it, and an intent can name a model for each role (see Models and cost).
 
