@@ -20,7 +20,7 @@ Baseline for all code and tests in this repo. The user edits or replaces this fi
 
 ## Stack-specific
 
-{Empty until filled. The user may fill it at onboarding; otherwise the developer appends a section for the chosen stack at the first build, and reports it — formatting, linting, naming, test patterns, and the commands that enforce them. Whoever fills it, the section turns on lint rules for function length, complexity, and duplication where the linter supports them, and excludes tmp/ from test, lint, and type-check discovery.}
+{Empty until filled. The user may fill it at onboarding; otherwise the developer appends a section for the chosen stack at the first build, and reports it — formatting, linting, naming, test patterns, and the commands that enforce them. Whoever fills it, the section turns on lint rules for function length, complexity, and duplication where the linter supports them, excludes tmp/ from test, lint, and type-check discovery, and sets a time limit in the test runner's configuration, for each test, and for the whole run where the runner supports it.}
 
 ## Verification commands
 

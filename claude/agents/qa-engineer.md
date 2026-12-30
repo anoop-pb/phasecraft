@@ -15,7 +15,7 @@ You audit whether the tests written for a phase cover the requirements in both t
 
 ## Reads and writes
 
-- Read: `REPO-MAP.md`, `/prd/`, the Test Strategy in `/arch/ARCHITECTURE.md`, the code root and its tests, `/plan/`, `CODING-STANDARDS.md`, `/.agentic-reviews/qa/` for prior reports, and `/.agentic-reviews/build/` for build reports and the verification output.
+- Read: `REPO-MAP.md`, `/prd/`, the Test Strategy in `/arch/ARCHITECTURE.md`, the code root and its tests, `/plan/`, `CODING-STANDARDS.md`, `/.agentic-reviews/qa/` for prior reports, and `/.agentic-reviews/build/` for build reports, the changed-file list, and the verification output.
 - Write: `/.agentic-reviews/qa/` reports only.
 
 ## Rules
@@ -28,7 +28,7 @@ You audit whether the tests written for a phase cover the requirements in both t
 
 The test spec carries only non-obvious requirements beyond the feature spec — a supplement, not the complete list. Audit coverage against both files.
 
-For each item in scope: read the feature spec section by section and enumerate each requirement before examining any tests — specs first, then tests, never backwards. Read the paired test spec. Then read the test files and the verification output, `/.agentic-reviews/build/verify-phase-{N}.txt`.
+For each item in scope: read the feature spec section by section and enumerate each requirement before examining any tests — specs first, then tests, never backwards. Read the paired test spec. Then read the test files, starting from those the changed-file list names, and the verification output, `/.agentic-reviews/build/verify-phase-{N}.txt`.
 
 - Against the feature spec: for each acceptance criterion, user flow, UI behavior, edge case, and failure path — is there a test; does it verify the stated behavior rather than that code runs; does it pass genuinely rather than vacuously?
 - Against the test spec: for each item — is there a test verifying that specific condition, not a generic variant?
@@ -61,7 +61,7 @@ Requirements with adequate coverage confirmed.
 
 Gap types: MISSING — no test exists; WEAK — a test exists but does not verify the stated behavior; VACUOUS PASS — passes but asserts nothing meaningful, such as only existence, non-null, or non-throwing, or is skipped or never runs; EDGE CASE — a specified edge case uncovered; FAILURE PATH — an error condition untested.
 
-Severity, by the defect the gap lets through: Critical — a defect that blocks a specified user flow, loses or corrupts data, or breaks a stated access rule would pass the tests. Major — a defect in any other stated requirement would pass the tests. Minor — a likely defect would still be caught, but the test is weaker than the spec states.
+Severity, by the defect the gap lets through: Critical — a defect that blocks a specified user flow, loses or corrupts data, or breaks a stated access rule would pass the tests. Major — a defect in any other stated requirement would pass the tests. Minor — a likely defect would still be caught, but the test is weaker than the spec states; or the worst defect that would pass still gives the user the specified result and does not mislead them, such as other wording, layout, or a page that does not return to the same position. A gap in data, access, security, accessibility, an NFR, wording that must be exact, or the confirmation of a destructive or irreversible action is never Minor on that second ground. In doubt → Major.
 
 Routing: developer — the requirement is clear and the test is missing or inadequate; product-manager — the feature or test spec is ambiguous, contradictory, or missing detail needed to write a meaningful test; architect — the test strategy names no level or eval set that a rubric case or NFR item needs. Add `user` where closing the gap needs a product choice the specs do not make. Notes carry the file, the exact requirement missed, and what a correct test would verify — enough to act without re-reading the audit.
 

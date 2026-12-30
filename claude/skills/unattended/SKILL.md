@@ -32,6 +32,8 @@ Where an active intent exists, its boundaries and settings hold. Three exception
 - A deviation from a `manual` UAT of an `autofix` issue counts as seen by the user, who reported it by labelling it.
 - A Major UAT deviation routed to the developer, where the spec is clear, may go to a fix-build without the user seeing it first; list it in the PR. Critical deviations, and any you are in doubt about, still wait on the user.
 
+UX review findings are not a question: list them in the PR, for the user to choose from in an attended session, and go on.
+
 ## Delivery
 
 Push the branch after every unit of work, whatever the active intent’s delivery setting says. Open its PR as a draft at the first push, with its Claims block; the branch makes its claims, phases included, and holds the PRD lock like any other. Before ending a session that added work, run the full UAT the operator role file requires, where one applies; mark the PR ready once it is CLEAR and no question on the branch is open.

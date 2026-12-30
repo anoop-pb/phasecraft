@@ -14,7 +14,7 @@ The operator asks before it assumes. It records what you decide. It brings back 
 - Scoped agent roles mean each output has clear ownership and session context stays focused on one kind of work.
 - Each phase of work is bounded based on dependencies and sized to fit reasonably within a session's context.
 - Controlled autonomy and intent-driven development, with guardrails and review loops.
-- Independent verification: no role checks its own work. The operator runs the build checks itself. Separate roles review architecture, security and test coverage. UAT tests the running product as a user would.
+- Independent verification: no worker checks its own work. The operator runs the build checks itself. Separate roles review architecture, security and test coverage. Every review and UAT starts in a fresh session. UAT tests the running product as a user would.
 
 ## Coming from PhaseCraft 0.x
 
@@ -58,10 +58,13 @@ specs → UI design → architecture → plan → per phase: build → architect
 - **Discussion stages.** You discuss specs, UI design, and architecture with the operator. It records the outcome in a brief. A worker writes the formal artifact from that brief. UI design is skipped for a project without a user interface.
 - **Specs are versioned.** Each spec change gets a change note and a git tag, `prd-v{version}`. The type of each change decides what runs next. New and changed features go back through design and architecture. Clarifications go straight to the planner.
 - **Phases and gates.** The planner divides features into phases. Each phase has a short random ID, such as `3fa91c`; the order of the plan sets the sequence, not the ID. The operator names a phase to you by its short name from the plan. Each phase passes up to five gates: build; then architecture review, security review, and QA review, in parallel; then UAT. Security review and UAT run where the plan says they apply. UAT drives a browser, so it covers web interfaces only. The build gate passes on verification output the operator produces itself, not on the developer's word. Any code change sends the phase back through its reviews.
-- **Findings.** Critical and Major findings are fixed in one batch, then reviewed again. Minor findings never block.
+- **Findings.** Critical and Major findings are fixed in one batch, then reviewed again. Minor findings never block. UAT and QA rate a finding by its effect on the user, so a small one, such as different wording that need not be exact, is Minor even where the spec says otherwise. When you accept a Minor deviation, the spec is corrected to match the product, with no redesign, rebuild, or repeat review.
 - **Completed phases are frozen.** A defect found later is fixed as forward work in a later phase.
 - **Wider UAT.** A user flow that spans phases is tested end to end once its last phase is complete. A full UAT runs when the intent's work is complete.
-- **Full architecture review.** On request, or in a maintenance run after new phases have completed, the architect reviews the whole codebase, across phases. It finds the drift, duplication, and eroded design that phase reviews cannot see. Its serious findings become carry-forward fixes.
+- **UX review.** Every 5 completed phases, counted across intents, or on request, the UI designer uses the running application as a first-time user would. It checks that each persona can reach its goals with no training or instructions. The findings come to you and block nothing. You choose which become work.
+- **Full architecture review.** Every 5 completed phases, on request, or in a maintenance run after new phases have completed, the architect reviews the whole codebase, across phases. It finds the drift, duplication, and eroded design that phase reviews cannot see. Its serious findings become carry-forward fixes. 
+
+To change the number 5 for both reviews, tell the operator.
 
 **Sessions stay short on purpose.** A session's context fills up with discussion and worker handoffs. As it fills, quality drops. When Claude Code compacts it, detail is lost. So a discussion stage where you weighed options or changed direction ends its session, and a session builds at most 2 phases by default. A stage your intent already settles runs on without a break. You can change that number in the intent. At a limit, the operator stops at a clean boundary and asks you to start a new session. The tracker and the other files carry everything across, so nothing is lost.
 
@@ -102,7 +105,7 @@ The operator invokes the required worker role as a sub-agent, for each task need
 |------|------|
 | operator | The main session. Intent, briefs, sequencing, tracker, gates, verification runs, spec versions, delivery. Never does role work. |
 | product-manager | Feature specs, test specs, NFRs — and UAT of the running application. Never reads code or architecture. |
-| ui-designer | Personas, UI/UX spec, conversational interface spec, mockups. |
+| ui-designer | Personas, UI/UX spec, conversational interface spec, mockups. Reviews whether the running application is clear to a first-time user. |
 | architect | The architecture files, including security decisions. Reviews each built phase against them, and for maintainability. Reviews the whole codebase in a full review. |
 | planner | Divides features into dependency-ordered phases, sized to fit a session. |
 | developer | Implements a phase with tests. The only role that writes to the code root. |
@@ -130,7 +133,7 @@ DOMAIN-CONTEXT.md      domain expertise the roles assume
 /app/                  the product (code root)
 /intents/              intent files and briefs
 /research/             research findings (operator-only)
-/.agentic-reviews/     review and UAT reports, build reports, verification output
+/.agentic-reviews/     review and UAT reports, build reports, changed-file lists, verification output
 /.claude/              agents, templates, skills, settings
 ```
 
@@ -204,7 +207,7 @@ Two or more people can each run an intent at the same time, on separate branches
 - **Draft PRs show who is doing what.** The operator opens a draft PR when you confirm an intent. The PR body lists what the branch has claimed: its intent number, its PRD versions, its feature numbers, the phases it builds, and the carry-forward fixes it takes. Every operator reads the open PRs before it takes a number, a phase, or a fix. A fix another PR has taken does not hold up your own PR.
 - **The operator suggests parallel work.** While drafting an intent, it says whether the intent can run alongside the open ones, judged by what their PRs claim. Where parts of a draft touch different features and do not depend on each other, it may suggest splitting the draft into separate intents. You get to decide.
 - **The intent file is always pushed**, even with delivery set to commit only: when you confirm it, and then each amendment with the work it settles. That push carries the branch's commits so far.
-- **Spec work runs on one branch at a time.** A `prd-in-progress` label on the PR shows whose turn it is. The other intents wait for spec work only; their builds go on.
+- **Spec work runs on one branch at a time.** A `prd-in-progress` label on the PR shows whose turn it is. The other intents wait for spec work only; their builds go on. If you accepted a deviation and its spec correction is waiting for that turn, your PR stays a draft until the correction is made.
 - **Overlap comes to you.** If any two open intents change the same feature, the operator asks you before design or planning runs on it.
 - **Syncing.** Once the default branch has moved, an intent branch merges it in before its next phase is built, and always before its full UAT. Conflicts in code are resolved as part of that next phase's build, so its reviews and UAT cover them; with no phase left, a corrective-only phase carries them.
 - **PRD versions stay in order.** If any other intent lands a higher version first, an integration version joins the two.
@@ -221,6 +224,8 @@ Without a code host, run one intent at a time. When you move a local project to 
 Copy the new `CLAUDE.md` over the old one. From the new `claude` folder, copy agents/, templates/, skills/ and PHASECRAFT-VERSION into your `.claude` folder, replacing the old ones. Keep your local settings files.
 
 Sessions pick up the changes on their next start. Existing artifacts and reports are unaffected.
+
+From version 2.5.0-beta (finish any phase in progress before you update), UAT and QA rate findings by their effect on the user. UAT has a new verdict, INCOMPLETE, for a run that left something out. A UX review is new, and it and the full architecture review run every 5 completed phases. In an existing project with 5 or more completed phases, both run once the next phase completes. Reviewers take their files from a list the operator writes from git. The operator updates `.gitignore` and the repo map on its next session. The architecture now states what happens when two requests change the same data at once; the first reviews after updating may ask for this. The UI designer now makes mockups itself, as HTML files.
 
 From version 2.4.2-beta, a phase's architecture review, security review, and QA review run in parallel.
 
@@ -242,4 +247,4 @@ PhaseCraft 0.x told models how to work: step lists, entry banners, orchestration
 - Formats are fixed only where two sessions must interoperate. For instance: the tracker, reports, the plan, and the runtime handle.
 - Firm rules remain only where models tend to cut corners or where a mistake is costly to undo. Examples: weakening tests to pass, quiet scope changes, and touching live cloud resources.
 
-2.0 is also more than 50% smaller than 0.7. Each session loads only the shared rules and its own role file. The operator reads a skill only when the work calls for it.
+Each session loads only the shared rules and its own role file. The operator reads a skill only when the work calls for it.

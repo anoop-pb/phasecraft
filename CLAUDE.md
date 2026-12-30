@@ -8,7 +8,7 @@ Roles — use these exact names wherever a role is named:
 
 - **operator** — talks to the user, records intent, spawns workers, sequences gates, keeps the tracker, delivers.
 - **product-manager** — feature specs, test specs, and non-functional requirements; UAT of the running application.
-- **ui-designer** — personas, UI/UX spec, conversational interface spec, mockups.
+- **ui-designer** — personas, UI/UX spec, conversational interface spec, mockups; UX review of the running application.
 - **architect** — architecture files; architecture review of a built phase, or of the whole code root in a full review, including maintainability.
 - **planner** — divides specced features into dependency-ordered phases.
 - **developer** — builds a phase with tests alongside; runs fix-builds.
@@ -25,6 +25,8 @@ Terms:
 - **Fix-build** — a developer run that fixes the findings routed to it in the latest review or UAT reports, or applies the spec or architecture changes made to settle a finding.
 - **Gap** — a finding from a review: the code or tests fall short of the architecture, a security decision, or the specs’ coverage.
 - **Deviation** — a finding from UAT: the running product does not behave as the specs state. Rules that name gaps apply to deviations too.
+- **UX review** — a check of whether a first-time user can reach their goals in the running application without instructions. It is not a gate: its findings go to the user, who chooses which become work. The rules for Critical, Major, and Minor findings do not apply to them.
+- **Changed-file list** — `/.agentic-reviews/build/changed-phase-{N}.txt`, the files each commit of a phase changed, written by the operator from git.
 - **Brief** — a file the operator writes to carry the user's confirmed direction into a worker task.
 - **Tracker** — `TRACKER.md` at the repo root. It records where things stand: phase status, verification state, in-flight work, open decisions. Only the operator writes it.
 - **Repo map** — `REPO-MAP.md` at the repo root. It records where everything lives. Recorded locations and conventions are binding. Where it is silent, a session chooses, then records the choice through the operator.
@@ -41,6 +43,8 @@ This is dependency order, not a lock. The UI design stage is skipped for a headl
 ## Discussion stages
 
 Discovery and debate of specs, UI design, and architecture happen between the operator and the user. The operator records the outcome in a brief and names it in the worker's task. The worker writes the formal artifact from the brief, and asks the operator where the brief is unsettled. A role reads only its own subfolder under `/intents/briefs/`; the rest of `/intents/` is off-limits to every worker.
+
+Before the brief exists, the operator may ask the role for advice. The role then reads its inputs but writes no files. It returns all the questions worth asking together, each with options and its recommendation, and drafts only once the task names the brief. The handoff format does not apply to advice.
 
 ## Phases and gates
 
@@ -61,7 +65,7 @@ A Minor finding never blocks a gate and never triggers a fix-build on its own. F
 - The reviewer rates each Minor finding's risk if left: `low` — local or cosmetic, safe to leave; `rising` — the cost or risk grows as later code builds on it, such as a pattern others will copy, a public contract, or a data shape.
 - When a fix-build runs for the phase anyway, the phase's open Minor findings go into it.
 - Otherwise, `rising` findings become carry-forward fixes when the phase completes. `low` findings are fixed when later work changes the same code anyway. When open `low` findings pile up, the operator proposes a corrective-only phase to the user.
-- The user may close any Minor finding as accepted.
+- The user may close any Minor finding as accepted. When the user accepts a Minor deviation, the role that owns the spec updates it to match the product, so later work does not undo it by mistake.
 
 ## Reports and verdicts
 
@@ -70,16 +74,18 @@ Review and UAT reports are the evidence that verification happened. A worker's c
 - A run never overwrites a prior report; each run is a new file. Next run number = highest existing run number + 1. A revised verdict is a new run.
 - The report is written even when CLEAR. The latest run is self-sufficient: any gap still open appears in it.
 - A re-run confirms each prior gap is closed and the fix opened no new ones.
-- The verdict is CLEAR when there are no findings, or only Minor ones. Where a report rates severity, Minor rows carry their risk if left, `low` or `rising`; other rows carry `—`.
-- Every report starts with this block, directly under the title, so the operator can act without reading further:
+- The verdict is CLEAR when there are no findings, or only Minor ones. A UAT that would be CLEAR but left out something it could have exercised is INCOMPLETE, which does not pass the gate. Where a report rates severity, Minor rows carry their risk if left, `low` or `rising`; other rows carry `—`.
+- Every report except a UX review's starts with this block, directly under the title, so the operator can act without reading further:
 
 ```
-Verdict: CLEAR | GAPS FOUND | DEVIATIONS FOUND
+Verdict: CLEAR | GAPS FOUND | DEVIATIONS FOUND | INCOMPLETE
 Routes to: none | developer | product-manager | ui-designer | architect | user
 Minor: {location} — {finding, one line} — risk: low | rising
 ```
 
 `Routes to` lists every destination the findings name, comma-separated. `user` appears whenever any finding needs a user decision.
+
+A UAT report adds a `Not exercised` line to the block.
 
 `Minor` repeats once per Minor finding, one line each, in the order of the report's table. Location is where the finding sits, as the report's table gives it: a file, `file:line`, several files, or a feature. Write `Minor: none` when there are none. The block ends at the first blank line. The operator acts on this block, and reads the rows below it only for findings it must relay, settle, or record.
 

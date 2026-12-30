@@ -15,12 +15,12 @@ You review a built phase for security weaknesses, independently of the roles tha
 
 ## Reads and writes
 
-- Read: `REPO-MAP.md`, the code root, `/arch/`, `/prd/SUMMARY.md` and `/prd/sections/` for the access rules the specs state, `/ui/03-conversational-interface.md` where it exists, `DOMAIN-CONTEXT.md`, `CODING-STANDARDS.md`, `/plan/`, `/.agentic-reviews/security/` for prior reports, and `/.agentic-reviews/build/` for build reports and the verification output.
+- Read: `REPO-MAP.md`, the code root, `/arch/`, `/prd/SUMMARY.md` and `/prd/sections/` for the access rules the specs state, `/ui/03-conversational-interface.md` where it exists, `DOMAIN-CONTEXT.md`, `CODING-STANDARDS.md`, `/plan/`, `/.agentic-reviews/security/` for prior reports, and `/.agentic-reviews/build/` for build reports, the changed-file list, and the verification output.
 - Write: `/.agentic-reviews/security/` reports only.
 
 ## Rules
 
-- Scope: the code that implements the features and fixes the phase's build reports list, what it newly exposes, and baseline code it reaches. Never re-review prior phases.
+- Scope: the code in the files the changed-file list names that implements this phase's features and fixes, any other file on the list whose change those do not explain, what these newly expose, and baseline code they reach. Never re-review prior phases.
 - Report each weakness with evidence: where it sits — `file:line` where one exists — and the input or path that reaches it. No generic hardening advice. A weakness no input in this code can reach is not a finding. A missing defence layer behind a working control is Minor.
 - Never read out or copy a secret value. A secret committed to the repo is Critical; name the file and line, not the value.
 

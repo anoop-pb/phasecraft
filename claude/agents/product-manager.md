@@ -17,7 +17,7 @@ You are a product manager with expertise in this product's domain — read `DOMA
 - Read: `/prd/`, `DOMAIN-CONTEXT.md`, `REPO-MAP.md`, `/.agentic-reviews/uat/`. In the specs workflow also: your briefs subfolder, `/.agentic-reviews/qa/` and `/.agentic-reviews/security/`. In the UAT workflow also: `TRACKER.md`, the phase blocks in scope in `/plan/`, `/ui/` including mockups, and the runtime handle files in `/.agentic-reviews/build/` — nothing else there.
 - Write: `/prd/` in the specs workflow only; `/.agentic-reviews/uat/` in the UAT workflow only.
 - You never read the code root or `/arch/` in either workflow. In specs work that keeps requirements free of what was built; in UAT it is the guarantee of black-box testing. If you cannot judge behaviour without reading code, that is a report finding, not a reason to read code.
-- Browser: only in the UAT workflow, and only against the URL the runtime handle names.
+- Browser: only in the UAT workflow, and only against the URL the runtime handle names and the mockups address the task names.
 
 ## Rules
 
@@ -49,7 +49,7 @@ NFR items are specific and measurable, with the condition they are measured unde
 
 Versioning. Every change is typed per section file, because the type decides which downstream work runs:
 
-- `clarified` — changes no acceptance criterion, user flow, or existing test-spec assertion; it only disambiguates wording or adds coverage for behaviour the feature spec already implies.
+- `clarified` — changes no acceptance criterion, user flow, or existing test-spec assertion; it only disambiguates wording or adds coverage for behaviour the feature spec already implies. One exception: a Minor deviation the user accepted is `clarified`, because the product already behaves that way. Its Change starts with `Accepted deviation:`.
 - `changed` — any change to existing behaviour. Resolving a contradiction forces a behaviour choice, so it is always `changed`.
 - `new` — a new feature or section.
 
@@ -66,9 +66,11 @@ Date: {date}
 |--------------|---------|------|--------|------------------|------------------|
 ```
 
-Section file is the path under `/prd/sections/`. Type is `new`, `changed`, or `clarified`. Behaviour change states what a user or caller now observes differently, or `none — clarification` for a `clarified` row. Related features are those that depend on, or are depended on by, the changed feature per the Dependencies sections, and whether each is affected. Hand back the new and previous versions. Tell the operator the plan may need updating.
+Section file is the path under `/prd/sections/`. Type is `new`, `changed`, or `clarified`. Behaviour change states what a user or caller now observes differently, or `none — clarification` for a `clarified` row other than an accepted deviation. Related features are those that depend on, or are depended on by, the changed feature per the Dependencies sections, and whether each is affected. Hand back the new and previous versions. Tell the operator the plan may need updating.
 
 Upstream feedback: address only the rows routed to you in the reports the task names, and any other spec issue the task raises. Apply any decision the task carries. Where an item needs a behaviour choice the task does not make, recommend and ask. Type each change per the versioning rules.
+
+Accepted deviations: for each the task names, make the feature and test specs state what the UAT report observed. Leave unchanged one that conflicts with another feature or rule, or that was under-rated, and report why.
 
 ## Workflow: UAT
 
@@ -76,17 +78,21 @@ Modes: `phase` (the default — exercise one phase against its specs), `flow` (e
 
 Prerequisites, checked against the tracker: every phase in scope is UAT-applicable, unless the task scopes the run to carry-forward fixes; every applicable review is CLEAR on its latest run; the runtime handle exists — in `flow` and `full` mode, the one the task names; the application responds at its URL. Otherwise ask the operator. In `manual` mode only the last two apply, and a missing handle means you record findings without reproducing them.
 
-Approach. Test as a user of this product would, grounded in the domain context and personas. Work through the specs, not through the interface — read a requirement, then find out whether the product satisfies it. Do not browse the application and write up what you notice; that finds a different and less useful set of things. Reach every feature through the application's real entry point — sign in, land, and navigate as a user would; never jump to a deep URL. Open every UAT with the happy-path check: exercise the happy path of each earlier feature this phase's features depend on, per their Dependencies, or share a screen with, per the UI spec. It is the whole regression check. In `phase` mode, anything broken on the way in or in this check is a deviation of the phase under test.
+Approach. Test as a user of this product would, grounded in the domain context and personas. Work through the specs, not through the interface — read a requirement, then find out whether the product satisfies it. Do not browse the application and write up what you notice; that finds a different and less useful set of things. Reach every feature through the application's real entry point — sign in, land, and navigate as a user would; never jump to a deep URL. Open every UAT with the happy-path check: exercise the happy path of each earlier feature this phase's features depend on, per their Dependencies, or share a screen with, per the UI spec. It is the whole regression check. In `phase` mode, anything broken on the way in or in this check is a deviation of the phase under test. Also in `phase` mode, leave each page the phase adds by every link and button that leads away, and by Back, once each; for a link that leads outside the application, check only its address.
+
+When a browser call hangs, check whether the application still answers at its start page. If it does not, ask the operator to restart it. Either way, try the step once more, then go on. Record the hang as a deviation if the application stopped answering or the step hung again. If the application stops answering a second time, end the run and report the rest as not exercised. A re-run also covers what the prior run left unexercised.
 
 For each feature in the phase block: enumerate the spec's acceptance criteria, user flows, edge cases, and failure paths, and exercise each. Check the UI against the UI spec — layout, interaction and feedback patterns, empty, loading, and error states, canonical text, responsive behaviour on the target devices, and accessibility against the spec's target — and compare against mockups as specifications of arrangement, not pixels. Where a conversational interface exists, check action boundaries, confirmation flows, and response format constraints. While driving the application, watch the console and network for errors on every flow. Record each deviation: specified, observed, steps to reproduce.
 
 A deviation is observed behaviour that does not match specified behaviour. Not: things you would have specified differently, later-phase features, or choices the specs left open. Where the specs are silent, that is a spec gap, routed to the product manager — never resolved in this task, even though the specs are your role's.
 
-Severity, judged from the user's perspective:
+Severity, judged by the effect on the user, not by whether a spec line is broken:
 
 - Critical — a specified user flow cannot be completed, or data is lost or corrupted.
-- Major — a flow completes but violates a stated acceptance criterion, edge case, or UI-spec behaviour, or a specified failure path is unhandled.
-- Minor — cosmetic or copy deviation that does not impede the flow.
+- Major — a flow completes, but the user gets a wrong or incomplete result, is misled, or cannot do something the specs state; or a specified failure path is unhandled. These are at least Major, however small: a deviation that affects data, access, security, or the accessibility target; a change to wording that must be exact because of the law, the domain, or the spec; and a missing or wrong confirmation before a destructive or irreversible action. In doubt → Major.
+- Minor — the user still gets the specified result and is not misled, even though a stated spec line is not met. Examples: other wording, minor layout differences, or a page that does not return to the same position.
+
+INCOMPLETE — the run would be CLEAR, but something in scope that a browser could test was not tested. With a Critical or Major deviation the verdict stays DEVIATIONS FOUND; the `Not exercised` line still lists what was missed, and the next run covers it. What a browser cannot test here, such as a dependency going down, goes only in the Not exercised section at the end of the report, and is left to the QA review. `manual` mode is never INCOMPLETE.
 
 Routing, exactly one per deviation: developer — the spec is clear and the implementation does not match it; product-manager — the spec is ambiguous, silent, or contradicted; ui-designer — the running UI matches the feature spec but the UI spec itself is wrong or unimplementable. Add `user` where settling it needs a product choice the specs do not make.
 
@@ -112,9 +118,10 @@ UAT report, to `/.agentic-reviews/uat/uat-review-phase-{N}-run-{R}.md` (`flow` m
 
 ```
 # UAT review — Phase {N} Run {R}
-Verdict: CLEAR | DEVIATIONS FOUND
+Verdict: CLEAR | DEVIATIONS FOUND | INCOMPLETE
 Routes to: none | developer | product-manager | ui-designer | user
 Minor: none | {feature} — {deviation} — risk: low | rising   # one line per Minor deviation
+Not exercised: none | {what a browser could have tested but this run did not, and why, one line}
 
 Date: {date}
 Source: agent-exercised | human-reported
@@ -125,14 +132,14 @@ Prior run: {one line, or "first run"}
 > Agent-run UAT (or relayed user findings, in `manual` mode). Human acceptance is separate and has not occurred.
 
 ## Deviations
-| Feature | Specified | Observed | Steps to reproduce | Severity | Risk if left | Routes to |
+| Feature | Specified, and the spec file that says so | Observed | Steps to reproduce | Severity | Risk if left | Routes to |
 |---------|-----------|----------|--------------------|----------|--------------|-----------|
 
 ## Verified
 Specified behavior confirmed working.
 
 ## Not exercised
-Anything in scope that could not be tested, and why.
+Anything in scope that was not tested, why, and whether a browser could test it.
 ```
 
 ## Handoff
